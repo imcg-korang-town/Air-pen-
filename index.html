@@ -3,7 +3,6 @@
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Android 2-Phone Air Pen</title>
-  <script src="https://unpkg.com"></script>
   <style>
     body { font-family: sans-serif; text-align: center; margin: 0; background: #121212; color: white; }
     .container { position: relative; width: 350px; height: 450px; margin: 10px auto; }
@@ -24,7 +23,7 @@
 
   <!-- Phone 2 (Screen) -->
   <div id="canvasArea" style="display:none;">
-    <p>Code: <b id="myId" style="color:#00e676; font-size:18px;">Generating...</b></p>
+    <p>Code: <b id="myId" style="color:#00e676; font-size:18px;">Loading Library...</b></p>
     <div class="container">
       <canvas id="board" width="350" height="450"></canvas>
       <div id="cursor"></div>
@@ -50,14 +49,27 @@
   </div>
 
 <script>
-  let peer = new Peer();
+  let peer;
   let conn;
   let isDrawing = false;
   let penColor = 'blue';
 
-  peer.on('open', id => {
-    document.getElementById('myId').innerText = id;
-  });
+  const s = document.createElement('script');
+  s.src = 'https://' + 'cdn.jsdelivr.net' + '/npm/peerjs@1.5.4/dist/peerjs.min.js';
+  s.onload = function() {
+    document.getElementById('myId').innerText = "Generating Code...";
+    peer = new Peer();
+    peer.on('open', id => {
+      document.getElementById('myId').innerText = id;
+    });
+    peer.on('error', err => {
+      document.getElementById('myId').innerText = "Error: " + err.type;
+    });
+  };
+  s.onerror = function() {
+    document.getElementById('myId').innerText = "Internet / CDN Block Error";
+  };
+  document.head.appendChild(s);
 
   // PHONE 2: SCREEN
   function startCanvas() {
@@ -74,11 +86,9 @@
       let lastX = 175, lastY = 225;
       
       conn.on('data', data => {
-        // Screen ke andar rakhne ke liye limits
         let x = Math.max(0, Math.min(350, 175 + (data.gamma * 4)));
         let y = Math.max(0, Math.min(450, 225 + ((data.beta - 45) * 4)));
         
-        // Red dot cursor ko move karein
         cursor.style.left = (x - 6) + 'px';
         cursor.style.top = (y - 6) + 'px';
 
@@ -128,4 +138,5 @@
 </script>
 </body>
 </html>
+
 
